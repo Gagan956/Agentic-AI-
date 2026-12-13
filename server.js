@@ -11,8 +11,21 @@ app.use(express.json());
 
 app.post("/chat", async(req, res) =>{
     const {prompt} = req.body;
-    const ai  = new ChatGoogle("gemini-3.5-flash")
-    const response = await ai.invoke(prompt);
+    const ai  = new ChatGoogle({
+      model:  "gemini-3.5-flash",
+      temperature: 0.7,
+
+    })
+    const response = await ai.invoke([
+       {
+        role: "system",
+        content: "You are a helpful assistant that provides information and answers questions based on the user's input."
+      },
+      {
+        role: "user",
+        content: prompt
+      }
+    ]);
     return res.json({response: response.content})
 })
 app.listen(PORT, () => {
